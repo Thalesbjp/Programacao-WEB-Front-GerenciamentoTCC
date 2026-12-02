@@ -32,6 +32,7 @@ Para facilitar manutenção e modificações futuras, consulte a estrutura inter
 * [Índice da Documentação Interna](./docs/README.md)
 * [Arquitetura e Mapa do Código](./docs/ARQUITETURA.md)
 * [Modelagem de Dados e Banco](./docs/MODELAGEM_E_BANCO.md)
+* [Estrutura Completa do Banco (Tuplas, DER e SQL)](./docs/ESTRUTURA_BANCO_DE_DADOS.md)
 * [Catálogo Completo de Endpoints](./docs/API_E_ENDPOINTS.md)
 * [Guia Prático de Modificações Futuras](./docs/GUIA_MODIFICACOES.md)
 
@@ -157,9 +158,68 @@ sequenceDiagram
     API-->>Usuario: 200 OK (JSON para graficos do Dashboard)
 ```
 
+### 4. Fluxo Interno do Frontend (Vue.js)
+
+```mermaid
+flowchart TD
+    R["Vue Router (src/router/index.js)"] --> V1["DashboardView (/)"]
+    R --> V2["TccsView (/tccs)"]
+    R --> V3["Views Academicas (/alunos, /professores, /cursos, /departamentos, /unidades-academicas)"]
+
+    V1 --> S1["tccService.getEstatisticas()"]
+    V2 --> C1["useCatalogs() - Cache de FKs"]
+    V2 --> C2["useDebounce(350ms)"]
+    V2 --> S2["tccService (CRUD + FormData + PATCH status)"]
+    V3 --> C1
+    V3 --> S3["academicService (CRUD + ?search=)"]
+
+    S1 --> AX["Axios (src/services/api.js)"]
+    S2 --> AX
+    S3 --> AX
+    AX --> API["Django REST API (http://127.0.0.1:8000/api/)"]
+    AX --> T["useToast() - Notificacoes globais"]
+```
+
+### 5. Fluxo de Pesquisa com Debounce e Alteração Rápida de Status
+
+```mermaid
+sequenceDiagram
+    actor Usuario as Usuario (Vue.js)
+    participant View as TccsView.vue
+    participant Deb as useDebounce (350ms)
+    participant Svc as tccService.js
+    participant API as Django REST (/api/tccs/)
+
+    Usuario->>View: Digita termo na busca
+    View->>Deb: Atualiza searchQuery
+    Deb-->>View: Emite valor apos 350ms
+    View->>Svc: list(debouncedSearch)
+    Svc->>API: GET /api/tccs/?search=termo
+    API-->>Svc: Lista filtrada de TCCs
+    Svc-->>View: Atualiza tabela reativa
+
+    Usuario->>View: Altera dropdown de Status na linha
+    View->>Svc: patchStatus(id, novoStatus)
+    Svc->>API: PATCH /api/tccs/{id}/ {"status": "2"}
+    API-->>Svc: 200 OK (status + status_display)
+    Svc-->>View: Atualiza badge e exibe Toast de sucesso
+```
+
 ## Material de Apoio
 
-* [django-rest-framework](https://www.django-rest-framework.org/)
+### Backend (Python / Django)
+* [Django Documentation](https://docs.djangoproject.com/pt-br/stable/)
+* [Django REST Framework (DRF)](https://www.django-rest-framework.org/)
+* [django-cors-headers](https://github.com/adamchainz/django-cors-headers)
+
+### Frontend (Vue.js e Ecossistema)
+* [Vue.js 3 — Documentação Oficial (Guia e Composition API)](https://vuejs.org/guide/introduction.html)
+* [Vue.js 3 — Referência de API (`<script setup>`, `ref`, `reactive`, `computed`, `watch`)](https://vuejs.org/api/)
+* [Vue Router 4 — Roteamento SPA](https://router.vuejs.org/)
+* [Vite — Build Tool e Servidor de Desenvolvimento](https://vite.dev/guide/)
+* [Axios — Cliente HTTP e `FormData`](https://axios-http.com/docs/intro)
+* [Chart.js](https://www.chartjs.org/docs/latest/) e [vue-chartjs](https://vue-chartjs.org/guide/) — Gráficos do Dashboard
+* [Lucide Vue Next](https://lucide.dev/guide/packages/lucide-vue-next) — Biblioteca de ícones SVG
 
 ## Requisitos do Trabalho
 
@@ -243,29 +303,106 @@ O endpoint `/api/tccs/estatisticas/` retorna:
 }
 ```
 
-## Como Executar
+## Passo a Passo para Executar e Testar Localmente (Python + Vue.js)
 
-### 1. Backend (Django REST Framework)
+### Pré-requisitos
+* **Python 3.10+** instalado e disponível no terminal (`python --version`)
+* **Node.js 18+** e **npm** instalados para o frontend Vue.js (`node -v` e `npm -v`)
 
-1. `python -m venv venv`
-2. `source venv/bin/activate` (Linux/macOS)
-3. `venv\Scripts\activate` (Windows)
-4. `pip install -r requirements.txt`
-5. `python manage.py makemigrations core`
-6. `python manage.py migrate`
-7. `python load.py` (para popular dados iniciais)
-8. `python manage.py runserver`
+---
 
-Para visualização direta da API acesse: [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
+### Passo 1 — Configurar o Ambiente Virtual Python (Backend)
 
-### 2. Frontend (Vue.js + Vite)
+Na raiz do projeto (`projeto-gestao-tccs/`), crie e ative o ambiente virtual:
 
-Em outro terminal (com o backend rodando na porta `8000`):
+```bash
+python -m venv venv
+```
 
-1. `cd frontend`
-2. `npm install`
-3. `npm run dev`
+Ative o ambiente virtual conforme o seu sistema operacional:
 
-Acesse a interface web em: [http://localhost:5173/](http://localhost:5173/).
+* **Windows (PowerShell):**
+  ```powershell
+  .\venv\Scripts\Activate.ps1
+  ```
+* **Windows (CMD):**
+  ```cmd
+  venv\Scripts\activate.bat
+  ```
+* **Linux / macOS:**
+  ```bash
+  source venv/bin/activate
+  ```
 
-> Caso o backend rode em outra URL/porta, copie `frontend/.env.example` para `frontend/.env` e ajuste `VITE_API_BASE_URL`.
+Instale as dependências do backend:
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+### Passo 2 — Criar o Banco de Dados e Popular Dados Iniciais
+
+Execute as migrações do Django e rode o script `load.py` para gerar 9 unidades, 7 departamentos, 4 cursos, 20 professores, 100 alunos e 100 TCCs de exemplo:
+
+```bash
+python manage.py makemigrations core
+python manage.py migrate
+python load.py
+```
+
+---
+
+### Passo 3 — Validar e Iniciar o Backend com Python
+
+1. Verifique a integridade do projeto Django:
+   ```bash
+   python manage.py check
+   ```
+2. Inicie o servidor local de desenvolvimento:
+   ```bash
+   python manage.py runserver
+   ```
+3. Com o servidor rodando, você pode validar a API diretamente no navegador em [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/) ou testar rapidamente via **Python** em outro terminal:
+   ```bash
+   python -c "import urllib.request, json; r=urllib.request.urlopen('http://127.0.0.1:8000/api/tccs/estatisticas/'); print(json.dumps(json.loads(r.read()), indent=2, ensure_ascii=False))"
+   ```
+   Se retornar o JSON com `total_geral: 100` e os agrupamentos por status, curso e orientador, o backend está pronto.
+
+---
+
+### Passo 4 — Executar o Frontend Vue.js
+
+Em um **segundo terminal** (mantendo `python manage.py runserver` ativo no primeiro):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Acesse a aplicação em: [http://localhost:5173/](http://localhost:5173/).
+
+> **Configuração de URL da API:** caso rode o Django em outra porta, copie `frontend/.env.example` para `frontend/.env` e ajuste `VITE_API_BASE_URL`.
+
+> **Opcional — Testar o build de produção do Vue servido com Python:**
+> ```bash
+> cd frontend
+> npm run build
+> python -m http.server 8080 --directory dist
+> ```
+> Depois acesse [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
+
+---
+
+### Passo 5 — Checklist de Testes Funcionais
+
+Com backend (`:8000`) e frontend (`:5173`) ativos, valide os principais fluxos:
+
+1. **Dashboard (`/`):** conferir se os 5 cards de KPI e os 6 gráficos Chart.js carregam com os dados de `/api/tccs/estatisticas/`.
+2. **Pesquisa e Filtros (`/tccs`, `/alunos`, `/professores`):** digitar na caixa de busca e combinar filtros de status, tipo, curso e semestre.
+3. **Cadastro de TCC com Upload de PDF (`/tccs` → *Novo TCC*):** preencher os dados, selecionar banca, anexar um arquivo `.pdf` e salvar; confirmar o envio `multipart/form-data`.
+4. **Download / Visualização do PDF:** clicar no botão **PDF** na listagem ou na modal de detalhes do TCC recém-criado e verificar se o arquivo abre via `/media/tccs/...`.
+5. **Alteração Rápida de Status:** mudar o status diretamente no seletor da coluna *Status* na tabela de TCCs, confirmar a notificação de sucesso e verificar a atualização no Dashboard.
+6. **CRUD Acadêmico:** testar criação, edição e exclusão nas telas de Alunos, Professores, Cursos, Departamentos e Unidades Acadêmicas.
