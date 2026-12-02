@@ -10,7 +10,12 @@ Este projeto é uma aplicação web para gerenciamento de Trabalhos de Conclusã
 
 | Camada / Função | Tecnologia | Versão | Uso no Projeto |
 | :--- | :--- | :---: | :--- |
-| Frontend | **Vue.js** | — | Interface web escolhida para consumo da API, cadastro de TCCs, upload de PDF e Dashboard |
+| Frontend | **Vue.js** (Composition API) | `3.5.x` | SPA dinâmica para gestão de TCCs, entidades acadêmicas, upload de PDF e Dashboard |
+| Build Tool (Frontend) | Vite | `6.2.x` | Empacotador e servidor de desenvolvimento rápido (`npm run dev`) |
+| Roteamento (Frontend) | Vue Router | `4.5.x` | Navegação SPA com lazy loading das telas |
+| Cliente HTTP (Frontend) | Axios | `1.8.x` | Consumo da API REST (JSON e `multipart/form-data` com `FormData`) |
+| Gráficos (Frontend) | Chart.js + `vue-chartjs` | `4.4.x` / `5.3.x` | Gráficos interativos do Dashboard de Estatísticas |
+| Ícones (Frontend) | `lucide-vue-next` | `0.475.x` | Iconografia vetorial leve e consistente |
 | Linguagem (Backend) | Python | 3.x | Linguagem base do backend e do script de carga (`load.py`) |
 | Framework Web (Backend) | Django | `6.0.3` | ORM, migrações, painel administrativo (`/admin/`) e serviço de mídia |
 | API REST (Backend) | **Django REST Framework (DRF)** | `3.16.1` | `ModelViewSet`, `ModelSerializer`, `DefaultRouter`, `SearchFilter` e `@action` |
@@ -240,6 +245,8 @@ O endpoint `/api/tccs/estatisticas/` retorna:
 
 ## Como Executar
 
+### 1. Backend (Django REST Framework)
+
 1. `python -m venv venv`
 2. `source venv/bin/activate` (Linux/macOS)
 3. `venv\Scripts\activate` (Windows)
@@ -249,6 +256,16 @@ O endpoint `/api/tccs/estatisticas/` retorna:
 7. `python load.py` (para popular dados iniciais)
 8. `python manage.py runserver`
 
-Para visualização das informações acesse os endpoints, como o exemplo: [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
+Para visualização direta da API acesse: [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
 
-**Dica para o Frontend:** Lembre-se que para o upload de arquivos você não envia um JSON comum, mas sim um objeto `FormData`.
+### 2. Frontend (Vue.js + Vite)
+
+Em outro terminal (com o backend rodando na porta `8000`):
+
+1. `cd frontend`
+2. `npm install`
+3. `npm run dev`
+
+Acesse a interface web em: [http://localhost:5173/](http://localhost:5173/).
+
+> Caso o backend rode em outra URL/porta, copie `frontend/.env.example` para `frontend/.env` e ajuste `VITE_API_BASE_URL`.

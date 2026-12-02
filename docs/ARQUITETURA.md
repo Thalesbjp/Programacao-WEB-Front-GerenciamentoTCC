@@ -31,6 +31,17 @@ projeto-gestao-tccs/
     ├── tests.py               # Testes automatizados (atualmente vazio)
     └── migrations/
         └── 0001_initial.py    # Migração inicial das 6 tabelas do domínio
+└── frontend/                  # SPA em Vue 3 + Vite (Consumo da API REST)
+    ├── package.json           # Dependências Vue 3, Vue Router, Axios, Chart.js, Lucide
+    ├── vite.config.js         # Configuração do Vite e alias '@' -> './src'
+    └── src/
+        ├── assets/styles/     # Design system global (main.css)
+        ├── constants/         # Opções e metadados de Status, Tipo, Idioma e Semestre
+        ├── services/          # Camada HTTP (api.js, tccService.js, academicService.js)
+        ├── composables/       # Estado e utilitários reativos (useCatalogs, useToast, useDebounce)
+        ├── router/            # Rotas SPA com lazy loading
+        ├── components/        # Layout, modais, tabelas auxiliares, gráficos e formulário de TCC
+        └── views/             # Dashboard, TCCs, Alunos, Professores, Cursos, Departamentos e Unidades
 ```
 
 ## Camadas da Aplicação
