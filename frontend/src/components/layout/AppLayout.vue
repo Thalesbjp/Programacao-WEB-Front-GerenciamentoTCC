@@ -10,11 +10,15 @@ import {
   Building2,
   Landmark,
   Menu,
-  X
+  X,
+  Sun,
+  Moon
 } from 'lucide-vue-next'
+import { useTheme } from '@/composables/useTheme'
 
 const route = useRoute()
 const sidebarOpen = ref(false)
+const { isDark, toggleTheme } = useTheme()
 
 const navGroups = [
   {
@@ -121,6 +125,15 @@ function closeSidebar() {
         </div>
 
         <div class="topbar__right">
+          <button
+            class="theme-toggle"
+            :aria-label="isDark ? 'Ativar tema claro' : 'Ativar tema escuro'"
+            :title="isDark ? 'Tema claro' : 'Tema escuro'"
+            @click="toggleTheme"
+          >
+            <Sun v-if="isDark" :size="18" />
+            <Moon v-else :size="18" />
+          </button>
           <router-link to="/tccs" class="btn btn-primary btn-sm">
             <FileText :size="15" />
             <span>Gerenciar TCCs</span>
@@ -154,6 +167,7 @@ function closeSidebar() {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 40;
+  border-right: 1px solid var(--sidebar-border);
   transition: transform 220ms ease;
 }
 
@@ -289,6 +303,7 @@ function closeSidebar() {
   height: var(--topbar-height);
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
+  transition: background-color 200ms ease, border-color 200ms ease;
   padding: 0 28px;
   display: flex;
   align-items: center;
@@ -297,6 +312,36 @@ function closeSidebar() {
   position: sticky;
   top: 0;
   z-index: 20;
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.theme-toggle:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .topbar__left {
@@ -352,7 +397,7 @@ function closeSidebar() {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.5);
+    background: var(--bg-overlay);
     backdrop-filter: blur(2px);
     z-index: 35;
   }

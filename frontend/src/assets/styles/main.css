@@ -4,6 +4,7 @@
   --color-primary-hover: #4338ca;
   --color-primary-light: #eef2ff;
   --color-primary-border: #c7d2fe;
+  --color-primary-text: #4f46e5;
 
   /* Neutros */
   --bg-app: #f8fafc;
@@ -12,6 +13,9 @@
   --bg-sidebar: #0f172a;
   --bg-sidebar-hover: #1e293b;
   --bg-sidebar-active: #4f46e5;
+  --bg-subtle: #f8fafc;
+  --bg-overlay: rgba(15, 23, 42, 0.52);
+  --sidebar-border: transparent;
 
   /* Texto */
   --text-primary: #0f172a;
@@ -27,18 +31,25 @@
   --color-success: #10b981;
   --color-success-bg: #ecfdf5;
   --color-success-text: #047857;
+  --color-success-border: #a7f3d0;
 
   --color-warning: #f59e0b;
   --color-warning-bg: #fffbeb;
   --color-warning-text: #b45309;
+  --color-warning-border: #fde68a;
 
   --color-info: #3b82f6;
   --color-info-bg: #eff6ff;
   --color-info-text: #1d4ed8;
+  --color-info-border: #bfdbfe;
 
   --color-danger: #ef4444;
   --color-danger-bg: #fef2f2;
   --color-danger-text: #b91c1c;
+  --color-danger-border: #fecaca;
+
+  --pill-neutral-bg: #f1f5f9;
+  --pill-neutral-text: #334155;
 
   /* Sombras */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -56,6 +67,68 @@
   --sidebar-width: 260px;
   --topbar-height: 64px;
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* ===== Tema escuro =====
+   Ativado por <html data-theme="dark"> (ver composables/useTheme.js).
+   Só redefinimos as variáveis: todos os componentes que usam var(--...)
+   trocam de cor automaticamente. */
+:root[data-theme='dark'] {
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
+  --color-primary-light: rgba(99, 102, 241, 0.16);
+  --color-primary-border: rgba(129, 140, 248, 0.4);
+  --color-primary-text: #a5b4fc;
+
+  --bg-app: #0b1120;
+  --bg-surface: #111a2e;
+  --bg-surface-hover: #1c2740;
+  --bg-sidebar: #070c18;
+  --bg-sidebar-hover: #1c2740;
+  --bg-sidebar-active: #4f46e5;
+  --bg-subtle: #0e1628;
+  --bg-overlay: rgba(2, 6, 23, 0.72);
+  --sidebar-border: #1e293b;
+
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #f8fafc;
+
+  --border-color: #1f2a44;
+  --border-strong: #334155;
+
+  --color-success: #10b981;
+  --color-success-bg: rgba(16, 185, 129, 0.14);
+  --color-success-text: #6ee7b7;
+  --color-success-border: rgba(16, 185, 129, 0.4);
+
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.14);
+  --color-warning-text: #fcd34d;
+  --color-warning-border: rgba(245, 158, 11, 0.4);
+
+  --color-info: #3b82f6;
+  --color-info-bg: rgba(59, 130, 246, 0.15);
+  --color-info-text: #93c5fd;
+  --color-info-border: rgba(59, 130, 246, 0.4);
+
+  --color-danger: #ef4444;
+  --color-danger-bg: rgba(239, 68, 68, 0.15);
+  --color-danger-text: #fca5a5;
+  --color-danger-border: rgba(239, 68, 68, 0.4);
+
+  --pill-neutral-bg: #1e293b;
+  --pill-neutral-text: #cbd5e1;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
 }
 
 *,
@@ -71,6 +144,7 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-app);
   color: var(--text-primary);
+  transition: background-color 200ms ease, color 200ms ease;
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -223,7 +297,7 @@ textarea {
 
 .btn-icon--primary:hover {
   background: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .btn-sm {
@@ -372,7 +446,7 @@ textarea.form-control {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
-  background: #f8fafc;
+  background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-color);
   white-space: nowrap;
 }
@@ -389,7 +463,7 @@ textarea.form-control {
 }
 
 .data-table tbody tr:hover {
-  background-color: #f8fafc;
+  background-color: var(--bg-subtle);
 }
 
 .data-table tbody tr:last-child td {
@@ -415,13 +489,13 @@ textarea.form-control {
 }
 
 .pill--neutral {
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-text);
 }
 
 .pill--primary {
   background: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .pill--success {

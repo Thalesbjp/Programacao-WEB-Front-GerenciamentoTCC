@@ -62,7 +62,7 @@ defineProps({
 
 .stat-card__icon--primary {
   background: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 .stat-card__icon--success {
   background: var(--color-success-bg);

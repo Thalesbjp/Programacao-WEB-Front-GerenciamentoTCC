@@ -374,7 +374,7 @@ async function handleSubmit() {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   padding-top: 8px;
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 6px;
@@ -405,7 +405,7 @@ async function handleSubmit() {
 }
 
 .dropzone__icon {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .dropzone__text {
@@ -426,7 +426,7 @@ async function handleSubmit() {
   padding: 10px 14px;
   border-radius: var(--radius-md);
   background: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.85rem;
 }
 
@@ -453,7 +453,7 @@ async function handleSubmit() {
 }
 
 .existing-file__link {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
   text-decoration: underline;
 }

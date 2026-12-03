@@ -26,6 +26,7 @@ import {
 import { tccService } from '@/services/tccService'
 import { extractApiError } from '@/services/api'
 import { useToast } from '@/composables/useToast'
+import { useTheme } from '@/composables/useTheme'
 import StatCard from '@/components/common/StatCard.vue'
 import ChartCard from '@/components/dashboard/ChartCard.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
@@ -41,6 +42,17 @@ ChartJS.register(
   PointElement,
   LineElement,
   Filler
+)
+
+ChartJS.defaults.font.family = 'Inter'
+
+// O Chart.js desenha num <canvas> e não enxerga as variáveis CSS,
+// então as cores dependentes do tema ficam num computed reativo.
+const { isDark } = useTheme()
+const chartColors = computed(() =>
+  isDark.value
+    ? { text: '#94a3b8', grid: '#1f2a44', surface: '#111a2e' }
+    : { text: '#475569', grid: '#f1f5f9', surface: '#ffffff' }
 )
 
 const toast = useToast()
@@ -102,7 +114,7 @@ const statusChartData = computed(() => {
         data: Object.values(obj),
         backgroundColor: labels.map((l, i) => statusColorMap[l] || palette[i % palette.length]),
         borderWidth: 2,
-        borderColor: '#ffffff',
+        borderColor: chartColors.value.surface,
         hoverOffset: 6
       }
     ]
@@ -189,7 +201,7 @@ const idiomaChartData = computed(() => {
         data: Object.values(obj),
         backgroundColor: ['#4f46e5', '#06b6d4'],
         borderWidth: 2,
-        borderColor: '#ffffff'
+        borderColor: chartColors.value.surface
       }
     ]
   }
@@ -205,19 +217,19 @@ const unidadeList = computed(() => {
   return Object.entries(obj).sort(([, a], [, b]) => b - a)
 })
 
-const doughnutOptions = {
+const doughnutOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
   cutout: '64%',
   plugins: {
     legend: {
       position: 'bottom',
-      labels: { boxWidth: 12, padding: 14, font: { family: 'Inter', size: 12 } }
+      labels: { boxWidth: 12, padding: 14, color: chartColors.value.text, font: { family: 'Inter', size: 12 } }
     }
   }
-}
+}))
 
-const barOptions = {
+const barOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
@@ -226,16 +238,17 @@ const barOptions = {
   scales: {
     y: {
       beginAtZero: true,
-      ticks: { precision: 0 },
-      grid: { color: '#f1f5f9' }
+      ticks: { precision: 0, color: chartColors.value.text },
+      grid: { color: chartColors.value.grid }
     },
     x: {
-      grid: { display: false }
+      grid: { display: false },
+      ticks: { color: chartColors.value.text }
     }
   }
-}
+}))
 
-const horizontalBarOptions = {
+const horizontalBarOptions = computed(() => ({
   indexAxis: 'y',
   responsive: true,
   maintainAspectRatio: false,
@@ -245,16 +258,17 @@ const horizontalBarOptions = {
   scales: {
     x: {
       beginAtZero: true,
-      ticks: { precision: 0 },
-      grid: { color: '#f1f5f9' }
+      ticks: { precision: 0, color: chartColors.value.text },
+      grid: { color: chartColors.value.grid }
     },
     y: {
-      grid: { display: false }
+      grid: { display: false },
+      ticks: { color: chartColors.value.text }
     }
   }
-}
+}))
 
-const lineOptions = {
+const lineOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
@@ -263,14 +277,15 @@ const lineOptions = {
   scales: {
     y: {
       beginAtZero: true,
-      ticks: { precision: 0 },
-      grid: { color: '#f1f5f9' }
+      ticks: { precision: 0, color: chartColors.value.text },
+      grid: { color: chartColors.value.grid }
     },
     x: {
-      grid: { display: false }
+      grid: { display: false },
+      ticks: { color: chartColors.value.text }
     }
   }
-}
+}))
 </script>
 
 <template>

@@ -430,7 +430,7 @@ async function confirmDelete() {
 }
 
 .tcc-title-btn:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .tcc-meta {
@@ -475,25 +475,25 @@ async function confirmDelete() {
 .status-select--0 {
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
-  border-color: #fde68a;
+  border-color: var(--color-warning-border);
 }
 
 .status-select--1 {
   background: var(--color-info-bg);
   color: var(--color-info-text);
-  border-color: #bfdbfe;
+  border-color: var(--color-info-border);
 }
 
 .status-select--2 {
   background: var(--color-success-bg);
   color: var(--color-success-text);
-  border-color: #a7f3d0;
+  border-color: var(--color-success-border);
 }
 
 .status-select--3 {
   background: var(--color-danger-bg);
   color: var(--color-danger-text);
-  border-color: #fecaca;
+  border-color: var(--color-danger-border);
 }
 
 .pdf-link {
@@ -503,7 +503,7 @@ async function confirmDelete() {
   padding: 5px 10px;
   border-radius: var(--radius-sm);
   background: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.78rem;
   font-weight: 600;
   transition: all var(--transition-fast);

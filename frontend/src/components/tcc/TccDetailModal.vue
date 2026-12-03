@@ -204,7 +204,7 @@ function profName(id) {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 16px;
-  background: #f8fafc;
+  background: var(--bg-subtle);
 }
 
 .info-box__header {
@@ -213,7 +213,7 @@ function profName(id) {
   gap: 8px;
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   margin-bottom: 12px;
 }
 
@@ -249,7 +249,7 @@ function profName(id) {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .detail-pdf__info strong {

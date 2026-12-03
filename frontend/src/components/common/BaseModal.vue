@@ -85,7 +85,7 @@ onUnmounted(() => {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.52);
+  background: var(--bg-overlay);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
@@ -151,7 +151,7 @@ onUnmounted(() => {
 .modal-footer {
   padding: 14px 24px;
   border-top: 1px solid var(--border-color);
-  background: #f8fafc;
+  background: var(--bg-subtle);
   display: flex;
   align-items: center;
   justify-content: flex-end;
