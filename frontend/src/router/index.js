@@ -5,43 +5,43 @@ const routes = [
     path: '/',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),
-    meta: { title: 'Dashboard', subtitle: 'Visão geral e indicadores acadêmicos' }
+    meta: { title: 'Dashboard' }
   },
   {
     path: '/tccs',
     name: 'tccs',
     component: () => import('@/views/TccsView.vue'),
-    meta: { title: 'Gestão de TCCs', subtitle: 'Cadastro, pesquisa, status e arquivos PDF' }
+    meta: { title: 'Gestão de TCCs' }
   },
   {
     path: '/alunos',
     name: 'alunos',
     component: () => import('@/views/AlunosView.vue'),
-    meta: { title: 'Alunos', subtitle: 'Listagem, busca e cadastro de estudantes' }
+    meta: { title: 'Alunos' }
   },
   {
     path: '/professores',
     name: 'professores',
     component: () => import('@/views/ProfessoresView.vue'),
-    meta: { title: 'Professores', subtitle: 'Docentes orientadores e membros de banca' }
+    meta: { title: 'Professores' }
   },
   {
     path: '/cursos',
     name: 'cursos',
     component: () => import('@/views/CursosView.vue'),
-    meta: { title: 'Cursos', subtitle: 'Cursos de graduação e códigos institucionais' }
+    meta: { title: 'Cursos' }
   },
   {
     path: '/departamentos',
     name: 'departamentos',
     component: () => import('@/views/DepartamentosView.vue'),
-    meta: { title: 'Departamentos', subtitle: 'Departamentos vinculados às unidades acadêmicas' }
+    meta: { title: 'Departamentos' }
   },
   {
     path: '/unidades-academicas',
     name: 'unidades',
     component: () => import('@/views/UnidadesView.vue'),
-    meta: { title: 'Unidades Acadêmicas', subtitle: 'Escolas, faculdades e institutos' }
+    meta: { title: 'Unidades Acadêmicas' }
   },
   {
     path: '/:pathMatch(.*)*',

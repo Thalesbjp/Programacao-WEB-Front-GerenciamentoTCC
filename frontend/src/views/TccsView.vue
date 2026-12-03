@@ -185,7 +185,7 @@ async function confirmDelete() {
   <div>
     <div class="page-header">
       <div>
-        <h2 class="page-header__title">Gestão de TCCs</h2>
+        <h1 class="page-header__title">Gestão de TCCs</h1>
         <p class="page-header__subtitle">
           Pesquise trabalhos, altere o status rapidamente, cadastre novos TCCs e gerencie arquivos PDF
         </p>
@@ -469,7 +469,7 @@ async function confirmDelete() {
 
 .status-select:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .status-select--0 {

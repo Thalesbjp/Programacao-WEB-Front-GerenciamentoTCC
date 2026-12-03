@@ -49,11 +49,46 @@ ChartJS.defaults.font.family = 'Inter'
 // O Chart.js desenha num <canvas> e não enxerga as variáveis CSS,
 // então as cores dependentes do tema ficam num computed reativo.
 const { isDark } = useTheme()
+// Paleta da UFLA: azul para séries principais, verde como destaque.
 const chartColors = computed(() =>
   isDark.value
-    ? { text: '#94a3b8', grid: '#1f2a44', surface: '#111a2e' }
-    : { text: '#475569', grid: '#f1f5f9', surface: '#ffffff' }
+    ? {
+        text: '#94a3b8',
+        strongText: '#e2e8f0',
+        grid: '#1f2a44',
+        surface: '#111a2e',
+        primary: '#3a8fd0',
+        primaryFill: 'rgba(58, 143, 208, 0.18)',
+        accent: '#26b874'
+      }
+    : {
+        text: '#475569',
+        strongText: '#0f172a',
+        grid: '#f1f5f9',
+        surface: '#ffffff',
+        primary: '#0061a0',
+        primaryFill: 'rgba(0, 97, 160, 0.1)',
+        accent: '#009551'
+      }
 )
+
+// Quebra rótulos longos em várias linhas (o Chart.js aceita array de strings),
+// evitando nomes inclinados e sobrepostos no eixo X.
+function wrapLabel(text, maxChars = 14) {
+  const words = String(text).split(' ')
+  const lines = []
+  let line = ''
+  for (const word of words) {
+    if (line && (line + ' ' + word).length > maxChars) {
+      lines.push(line)
+      line = word
+    } else {
+      line = line ? `${line} ${word}` : word
+    }
+  }
+  if (line) lines.push(line)
+  return lines
+}
 
 const toast = useToast()
 const loading = ref(true)
@@ -81,21 +116,9 @@ const totalEnviados = computed(() => stats.value?.por_status?.['Enviado'] ?? 0)
 const totalElaboracao = computed(() => stats.value?.por_status?.['Em Elaboração'] ?? 0)
 const totalReprovados = computed(() => stats.value?.por_status?.['Reprovado'] ?? 0)
 
-const taxaAprovacao = computed(() => {
-  if (!totalGeral.value) return '0%'
-  return `${Math.round((totalAprovados.value / totalGeral.value) * 100)}% do total`
-})
 
-const palette = [
-  '#4f46e5',
-  '#10b981',
-  '#3b82f6',
-  '#f59e0b',
-  '#8b5cf6',
-  '#ec4899',
-  '#06b6d4',
-  '#ef4444'
-]
+// Cores de reserva para status desconhecidos
+const palette = ['#0061a0', '#009551', '#4f9fd6', '#64748b']
 
 const statusColorMap = {
   'Em Elaboração': '#f59e0b',
@@ -124,12 +147,12 @@ const statusChartData = computed(() => {
 const cursoChartData = computed(() => {
   const obj = stats.value?.por_curso || {}
   return {
-    labels: Object.keys(obj),
+    labels: Object.keys(obj).map((l) => wrapLabel(l)),
     datasets: [
       {
         label: 'TCCs',
         data: Object.values(obj),
-        backgroundColor: '#4f46e5',
+        backgroundColor: chartColors.value.primary,
         borderRadius: 8,
         maxBarThickness: 44
       }
@@ -140,12 +163,12 @@ const cursoChartData = computed(() => {
 const tipoChartData = computed(() => {
   const obj = stats.value?.por_tipo || {}
   return {
-    labels: Object.keys(obj),
+    labels: Object.keys(obj).map((l) => wrapLabel(l)),
     datasets: [
       {
         label: 'Quantidade',
         data: Object.values(obj),
-        backgroundColor: ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b'],
+        backgroundColor: chartColors.value.primary,
         borderRadius: 8,
         maxBarThickness: 44
       }
@@ -162,12 +185,14 @@ const semestreChartData = computed(() => {
       {
         label: 'Defesas / TCCs',
         data: sortedEntries.map(([, v]) => v),
-        borderColor: '#4f46e5',
-        backgroundColor: 'rgba(79, 70, 229, 0.12)',
+        borderColor: chartColors.value.primary,
+        backgroundColor: chartColors.value.primaryFill,
         tension: 0.35,
         fill: true,
         pointRadius: 4,
-        pointBackgroundColor: '#4f46e5'
+        pointBackgroundColor: chartColors.value.primary,
+        pointBorderColor: chartColors.value.surface,
+        pointBorderWidth: 2
       }
     ]
   }
@@ -184,7 +209,7 @@ const topOrientadoresChartData = computed(() => {
       {
         label: 'TCCs Orientados',
         data: top10.map(([, v]) => v),
-        backgroundColor: '#3b82f6',
+        backgroundColor: chartColors.value.accent,
         borderRadius: 6,
         barThickness: 18
       }
@@ -199,7 +224,7 @@ const idiomaChartData = computed(() => {
     datasets: [
       {
         data: Object.values(obj),
-        backgroundColor: ['#4f46e5', '#06b6d4'],
+        backgroundColor: [chartColors.value.primary, chartColors.value.accent],
         borderWidth: 2,
         borderColor: chartColors.value.surface
       }
@@ -217,6 +242,36 @@ const unidadeList = computed(() => {
   return Object.entries(obj).sort(([, a], [, b]) => b - a)
 })
 
+// Barras do ranking proporcionais ao maior item (a lista já vem ordenada)
+function rankWidth(list, total) {
+  const max = list[0]?.[1] || 0
+  return `${max ? (total / max) * 100 : 0}%`
+}
+
+// Plugin local: escreve o percentual do idioma majoritário no centro da rosca
+const doughnutCenterPlugin = {
+  id: 'doughnutCenter',
+  afterDraw(chart) {
+    const values = chart.data.datasets[0]?.data || []
+    const sum = values.reduce((acc, v) => acc + v, 0)
+    const arc = chart.getDatasetMeta(0).data[0]
+    if (!sum || !arc) return
+    const top = values.indexOf(Math.max(...values))
+    const pct = Math.round((values[top] / sum) * 100)
+    const { ctx } = chart
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = chartColors.value.strongText
+    ctx.font = '700 28px Inter, sans-serif'
+    ctx.fillText(`${pct}%`, arc.x, arc.y - 8)
+    ctx.fillStyle = chartColors.value.text
+    ctx.font = '500 12px Inter, sans-serif'
+    ctx.fillText(String(chart.data.labels[top]), arc.x, arc.y + 16)
+    ctx.restore()
+  }
+}
+
 const doughnutOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
@@ -224,7 +279,15 @@ const doughnutOptions = computed(() => ({
   plugins: {
     legend: {
       position: 'bottom',
-      labels: { boxWidth: 12, padding: 14, color: chartColors.value.text, font: { family: 'Inter', size: 12 } }
+      labels: {
+        usePointStyle: true,
+        pointStyle: 'circle',
+        boxWidth: 8,
+        boxHeight: 8,
+        padding: 16,
+        color: chartColors.value.text,
+        font: { family: 'Inter', size: 12 }
+      }
     }
   }
 }))
@@ -243,7 +306,7 @@ const barOptions = computed(() => ({
     },
     x: {
       grid: { display: false },
-      ticks: { color: chartColors.value.text }
+      ticks: { color: chartColors.value.text, maxRotation: 0, autoSkip: false }
     }
   }
 }))
@@ -282,7 +345,7 @@ const lineOptions = computed(() => ({
     },
     x: {
       grid: { display: false },
-      ticks: { color: chartColors.value.text }
+      ticks: { color: chartColors.value.text, maxRotation: 0, autoSkipPadding: 12 }
     }
   }
 }))
@@ -292,7 +355,7 @@ const lineOptions = computed(() => ({
   <div>
     <div class="page-header">
       <div>
-        <h2 class="page-header__title">Dashboard de Estatísticas</h2>
+        <h1 class="page-header__title">Dashboard de Estatísticas</h1>
         <p class="page-header__subtitle">
           Indicadores em tempo real consumidos de <code>/api/tccs/estatisticas/</code>
         </p>
@@ -327,17 +390,20 @@ const lineOptions = computed(() => ({
           hint="Trabalhos cadastrados"
           accent="primary"
           :icon="FileText"
+          featured
         />
         <StatCard
           label="Aprovados"
           :value="totalAprovados"
-          :hint="taxaAprovacao"
+          :total="totalGeral"
+          hint="Taxa de aprovação"
           accent="success"
           :icon="CheckCircle2"
         />
         <StatCard
           label="Enviados"
           :value="totalEnviados"
+          :total="totalGeral"
           hint="Aguardando avaliação"
           accent="info"
           :icon="Send"
@@ -345,6 +411,7 @@ const lineOptions = computed(() => ({
         <StatCard
           label="Em Elaboração"
           :value="totalElaboracao"
+          :total="totalGeral"
           hint="Em andamento"
           accent="warning"
           :icon="Clock"
@@ -352,6 +419,7 @@ const lineOptions = computed(() => ({
         <StatCard
           label="Reprovados"
           :value="totalReprovados"
+          :total="totalGeral"
           hint="Necessitam revisão"
           accent="danger"
           :icon="XCircle"
@@ -391,7 +459,11 @@ const lineOptions = computed(() => ({
         </ChartCard>
 
         <ChartCard title="Distribuição por Idioma" subtitle="Português vs Inglês" height="320px">
-          <Doughnut :data="idiomaChartData" :options="doughnutOptions" />
+          <Doughnut
+            :data="idiomaChartData"
+            :options="doughnutOptions"
+            :plugins="[doughnutCenterPlugin]"
+          />
         </ChartCard>
       </section>
 
@@ -409,7 +481,7 @@ const lineOptions = computed(() => ({
               <div class="rank-bar">
                 <div
                   class="rank-bar__fill"
-                  :style="{ width: `${totalGeral ? (total / totalGeral) * 100 : 0}%` }"
+                  :style="{ width: rankWidth(departamentoList, total) }"
                 />
               </div>
             </div>
@@ -427,8 +499,8 @@ const lineOptions = computed(() => ({
               </div>
               <div class="rank-bar">
                 <div
-                  class="rank-bar__fill rank-bar__fill--teal"
-                  :style="{ width: `${totalGeral ? (total / totalGeral) * 100 : 0}%` }"
+                  class="rank-bar__fill rank-bar__fill--accent"
+                  :style="{ width: rankWidth(unidadeList, total) }"
                 />
               </div>
             </div>
@@ -447,7 +519,8 @@ const lineOptions = computed(() => ({
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Primeira coluna mais larga para o cartão em destaque (Total de TCCs) */
+  grid-template-columns: minmax(0, 1.35fr) repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -495,7 +568,7 @@ const lineOptions = computed(() => ({
 }
 
 .rank-bar {
-  height: 8px;
+  height: 10px;
   background: var(--bg-app);
   border-radius: var(--radius-full);
   overflow: hidden;
@@ -503,12 +576,13 @@ const lineOptions = computed(() => ({
 
 .rank-bar__fill {
   height: 100%;
-  background: linear-gradient(90deg, #6366f1, #4f46e5);
+  background: var(--color-primary);
+  transition: width 400ms ease;
   border-radius: var(--radius-full);
 }
 
-.rank-bar__fill--teal {
-  background: linear-gradient(90deg, #10b981, #059669);
+.rank-bar__fill--accent {
+  background: var(--color-accent);
 }
 
 .error-banner {
@@ -532,7 +606,12 @@ const lineOptions = computed(() => ({
 
 @media (max-width: 1200px) {
   .kpi-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Em telas médias, o destaque ocupa a linha inteira e os 4 cartões ficam abaixo */
+  .kpi-grid > :first-child {
+    grid-column: 1 / -1;
   }
 }
 
