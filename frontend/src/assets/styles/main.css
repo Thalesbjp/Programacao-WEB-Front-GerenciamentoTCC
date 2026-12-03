@@ -1,10 +1,14 @@
 :root {
-  /* Cores principais */
-  --color-primary: #4f46e5;
-  --color-primary-hover: #4338ca;
-  --color-primary-light: #eef2ff;
-  --color-primary-border: #c7d2fe;
-  --color-primary-text: #4f46e5;
+  /* Cores principais — identidade visual da UFLA (azul e verde do logo) */
+  --color-primary: #0061a0;
+  --color-primary-hover: #004f84;
+  --color-primary-light: #e8f1f8;
+  --color-primary-border: #b5d3ea;
+  --color-primary-text: #00578f;
+  --focus-ring: rgba(0, 97, 160, 0.16);
+
+  --color-accent: #009551;
+  --color-accent-light: #e6f5ed;
 
   /* Neutros */
   --bg-app: #f8fafc;
@@ -12,7 +16,7 @@
   --bg-surface-hover: #f1f5f9;
   --bg-sidebar: #0f172a;
   --bg-sidebar-hover: #1e293b;
-  --bg-sidebar-active: #4f46e5;
+  --bg-sidebar-active: #0061a0;
   --bg-subtle: #f8fafc;
   --bg-overlay: rgba(15, 23, 42, 0.52);
   --sidebar-border: transparent;
@@ -65,7 +69,7 @@
 
   /* Layout */
   --sidebar-width: 260px;
-  --topbar-height: 64px;
+  --topbar-height: 56px;
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 
   color-scheme: light;
@@ -76,18 +80,22 @@
    Só redefinimos as variáveis: todos os componentes que usam var(--...)
    trocam de cor automaticamente. */
 :root[data-theme='dark'] {
-  --color-primary: #6366f1;
-  --color-primary-hover: #818cf8;
-  --color-primary-light: rgba(99, 102, 241, 0.16);
-  --color-primary-border: rgba(129, 140, 248, 0.4);
-  --color-primary-text: #a5b4fc;
+  --color-primary: #1673b5;
+  --color-primary-hover: #2a88cc;
+  --color-primary-light: rgba(22, 115, 181, 0.18);
+  --color-primary-border: rgba(56, 152, 214, 0.4);
+  --color-primary-text: #7cc0ec;
+  --focus-ring: rgba(56, 152, 214, 0.3);
+
+  --color-accent: #1fb26c;
+  --color-accent-light: rgba(31, 178, 108, 0.15);
 
   --bg-app: #0b1120;
   --bg-surface: #111a2e;
   --bg-surface-hover: #1c2740;
   --bg-sidebar: #070c18;
   --bg-sidebar-hover: #1c2740;
-  --bg-sidebar-active: #4f46e5;
+  --bg-sidebar-active: #1673b5;
   --bg-subtle: #0e1628;
   --bg-overlay: rgba(2, 6, 23, 0.72);
   --sidebar-border: #1e293b;
@@ -347,7 +355,13 @@ textarea {
 .form-control:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.form-control--invalid,
+.form-control--invalid:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-bg);
 }
 
 .form-control::placeholder {
@@ -409,7 +423,7 @@ textarea.form-control {
   outline: none;
   background: var(--bg-surface);
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .filter-select {

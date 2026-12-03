@@ -116,7 +116,7 @@ async function confirmDelete() {
   <div>
     <div class="page-header">
       <div>
-        <h2 class="page-header__title">Professores</h2>
+        <h1 class="page-header__title">Professores</h1>
         <p class="page-header__subtitle">Docentes disponíveis para orientação e composição de bancas</p>
       </div>
       <button class="btn btn-primary" @click="openCreate">

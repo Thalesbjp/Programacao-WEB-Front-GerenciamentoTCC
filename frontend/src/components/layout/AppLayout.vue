@@ -12,9 +12,12 @@ import {
   Menu,
   X,
   Sun,
-  Moon
+  Moon,
+  Home,
+  ChevronRight
 } from 'lucide-vue-next'
 import { useTheme } from '@/composables/useTheme'
+import uflaLogo from '@/assets/images/ufla-logo.png'
 
 const route = useRoute()
 const sidebarOpen = ref(false)
@@ -41,7 +44,6 @@ const navGroups = [
 ]
 
 const currentTitle = computed(() => route.meta?.title || 'Gestão de TCCs')
-const currentSubtitle = computed(() => route.meta?.subtitle || '')
 
 function closeSidebar() {
   sidebarOpen.value = false
@@ -60,20 +62,26 @@ function closeSidebar() {
     <!-- Sidebar -->
     <aside :class="['sidebar', { 'sidebar--open': sidebarOpen }]">
       <div class="sidebar__brand">
-        <div class="sidebar__logo">
-          <GraduationCap :size="22" />
+        <router-link to="/" class="sidebar__logo-link" @click="closeSidebar">
+          <img
+            :src="uflaLogo"
+            alt="Universidade Federal de Lavras"
+            class="sidebar__logo-img"
+          />
+        </router-link>
+        <div class="sidebar__brand-row">
+          <div class="sidebar__brand-text">
+            <strong>Gestão de TCCs</strong>
+            <span>Painel Acadêmico</span>
+          </div>
+          <button
+            class="sidebar__close-btn"
+            aria-label="Fechar menu"
+            @click="closeSidebar"
+          >
+            <X :size="18" />
+          </button>
         </div>
-        <div class="sidebar__brand-text">
-          <strong>Gestão de TCCs</strong>
-          <span>Painel Acadêmico</span>
-        </div>
-        <button
-          class="sidebar__close-btn"
-          aria-label="Fechar menu"
-          @click="closeSidebar"
-        >
-          <X :size="18" />
-        </button>
       </div>
 
       <nav class="sidebar__nav">
@@ -118,10 +126,15 @@ function closeSidebar() {
           >
             <Menu :size="20" />
           </button>
-          <div>
-            <h1 class="topbar__title">{{ currentTitle }}</h1>
-            <p v-if="currentSubtitle" class="topbar__subtitle">{{ currentSubtitle }}</p>
-          </div>
+          <!-- Trilha de navegação: o título da página fica só no cabeçalho de cada view -->
+          <nav class="breadcrumb" aria-label="Trilha de navegação">
+            <router-link to="/" class="breadcrumb__link">
+              <Home :size="15" />
+              <span>Início</span>
+            </router-link>
+            <ChevronRight :size="14" class="breadcrumb__sep" aria-hidden="true" />
+            <span class="breadcrumb__current" aria-current="page">{{ currentTitle }}</span>
+          </nav>
         </div>
 
         <div class="topbar__right">
@@ -134,10 +147,6 @@ function closeSidebar() {
             <Sun v-if="isDark" :size="18" />
             <Moon v-else :size="18" />
           </button>
-          <router-link to="/tccs" class="btn btn-primary btn-sm">
-            <FileText :size="15" />
-            <span>Gerenciar TCCs</span>
-          </router-link>
         </div>
       </header>
 
@@ -172,30 +181,44 @@ function closeSidebar() {
 }
 
 .sidebar__brand {
-  height: var(--topbar-height);
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 20px;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 20px 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.sidebar__logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+/* Versão do logo adaptada para fundo escuro (faixa marinho clareada),
+   já que a sidebar é escura nos dois temas. */
+.sidebar__logo-link {
+  display: block;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  transition: opacity var(--transition-fast);
+}
+
+.sidebar__logo-link:hover {
+  opacity: 0.85;
+}
+
+.sidebar__logo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sidebar__brand-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  flex-shrink: 0;
+  gap: 12px;
 }
 
 .sidebar__brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: 1.25;
+  padding-left: 10px;
+  border-left: 3px solid var(--color-accent);
 }
 
 .sidebar__brand-text strong {
@@ -258,7 +281,7 @@ function closeSidebar() {
 .sidebar__link--active {
   background: var(--bg-sidebar-active);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 97, 160, 0.35);
 }
 
 .sidebar__footer {
@@ -360,16 +383,41 @@ function closeSidebar() {
   color: var(--text-primary);
 }
 
-.topbar__title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.2;
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  min-width: 0;
 }
 
-.topbar__subtitle {
-  font-size: 0.78rem;
+.breadcrumb__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--text-secondary);
+  padding: 4px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.breadcrumb__link:hover {
+  color: var(--color-primary-text);
+  background: var(--bg-surface-hover);
+}
+
+.breadcrumb__sep {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.breadcrumb__current {
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .main-content {

@@ -25,6 +25,25 @@ const submitting = ref(false)
 const editingId = ref(null)
 const form = reactive({ nome: '', matricula: '', curso: '' })
 
+// Regra: matrícula com exatamente 8 dígitos numéricos (padrão das já cadastradas, ex.: 20231000)
+const MATRICULA_REGEX = /^\d{8}$/
+const matriculaTouched = ref(false)
+const matriculaError = computed(() => {
+  if (!form.matricula) return 'Informe a matrícula.'
+  if (!MATRICULA_REGEX.test(form.matricula)) {
+    return `A matrícula deve ter exatamente 8 dígitos (atual: ${form.matricula.length}).`
+  }
+  return ''
+})
+const showMatriculaError = computed(() => matriculaTouched.value && Boolean(matriculaError.value))
+
+// Aceita só números e no máximo 8 caracteres enquanto o usuário digita ou cola
+function onMatriculaInput(event) {
+  const cleaned = event.target.value.replace(/\D/g, '').slice(0, 8)
+  form.matricula = cleaned
+  event.target.value = cleaned
+}
+
 const deleteOpen = ref(false)
 const deletingItem = ref(null)
 const deletingLoading = ref(false)
@@ -56,6 +75,7 @@ function openCreate() {
   form.nome = ''
   form.matricula = ''
   form.curso = cursos.value[0]?.id || ''
+  matriculaTouched.value = false
   modalOpen.value = true
 }
 
@@ -64,10 +84,14 @@ function openEdit(item) {
   form.nome = item.nome
   form.matricula = item.matricula
   form.curso = item.curso
+  // Na edição, já mostra o erro se o registro antigo estiver fora do padrão
+  matriculaTouched.value = Boolean(matriculaError.value)
   modalOpen.value = true
 }
 
 async function handleSubmit() {
+  matriculaTouched.value = true
+  if (matriculaError.value) return
   submitting.value = true
   try {
     const payload = { nome: form.nome, matricula: form.matricula, curso: form.curso }
@@ -112,7 +136,7 @@ async function confirmDelete() {
   <div>
     <div class="page-header">
       <div>
-        <h2 class="page-header__title">Alunos</h2>
+        <h1 class="page-header__title">Alunos</h1>
         <p class="page-header__subtitle">Pesquise por nome ou matrícula e gerencie os discentes</p>
       </div>
       <button class="btn btn-primary" @click="openCreate">
@@ -198,8 +222,27 @@ async function confirmDelete() {
           <input v-model="form.nome" type="text" class="form-control" required />
         </div>
         <div class="form-group form-group--full">
-          <label class="form-label">Matrícula <span class="required">*</span></label>
-          <input v-model="form.matricula" type="text" class="form-control" placeholder="Ex.: 20261001" required />
+          <label for="aluno-matricula" class="form-label">Matrícula <span class="required">*</span></label>
+          <input
+            id="aluno-matricula"
+            :value="form.matricula"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="8"
+            :class="['form-control', { 'form-control--invalid': showMatriculaError }]"
+            placeholder="Ex.: 20261001"
+            :aria-invalid="showMatriculaError"
+            aria-describedby="aluno-matricula-msg"
+            @input="onMatriculaInput"
+            @blur="matriculaTouched = true"
+          />
+          <span v-if="showMatriculaError" id="aluno-matricula-msg" class="form-error">
+            {{ matriculaError }}
+          </span>
+          <span v-else id="aluno-matricula-msg" class="form-hint">
+            8 dígitos numéricos ({{ form.matricula.length }}/8)
+          </span>
         </div>
         <div class="form-group form-group--full">
           <label class="form-label">Curso <span class="required">*</span></label>
